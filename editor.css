@@ -1,0 +1,87 @@
+.brandbar .map-brand-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.map-edit-trigger {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: #c6c2dc;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 19px;
+  line-height: 1;
+}
+.map-edit-trigger:hover, .map-edit-trigger:focus-visible {
+  color: white;
+  border-color: #8f89b4;
+}
+.map-editor {
+  box-sizing: border-box;
+  width: min(560px, calc(100% - 28px));
+  max-height: calc(100% - 28px);
+  color: #17162f;
+  background: #fff;
+  border: 1px solid #e1deed;
+  border-radius: 18px;
+  padding: 20px 24px;
+  box-shadow: 0 24px 80px #18152d52;
+}
+.map-editor::backdrop { background: #11102599; }
+.map-editor [hidden] { display: none !important; }
+.map-edit-head, .map-edit-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.map-edit-head { margin-bottom: 15px; }
+.map-edit-head h2 { margin: 0; font-size: 22px; }
+.map-editor form { display: grid; gap: 12px; }
+.map-editor label { display: grid; gap: 5px; font-size: 14px; font-weight: 600; }
+.map-editor small { font-size: 12px; font-weight: 400; color: #554f70; }
+.map-editor input, .map-editor select, .map-editor textarea {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #bdb9d0;
+  border-radius: 8px;
+  color: inherit;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.4;
+  background: #fff;
+}
+.map-editor textarea { resize: vertical; }
+.map-editor button {
+  padding: 8px 12px;
+  min-height: 36px;
+  border: 1px solid #d8d4e8;
+  border-radius: 8px;
+  background: #f7f6fb;
+  color: #2e2856;
+  font: inherit;
+  cursor: pointer;
+}
+.map-editor button:disabled { opacity: .55; cursor: default; }
+.map-editor .map-edit-primary { background: #40327b; border-color: #40327b; color: #fff; justify-self: start; }
+.map-edit-tags { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.map-edit-status { margin: 10px 0 0; min-height: 1.3em; font-size: 14px; color: #287153; }
+.map-edit-status.is-error { color: #a6233e; }
+@media (max-width: 460px) {
+  .map-edit-tags { grid-template-columns: 1fr; }
+  .map-editor { padding: 16px; }
+  .brandbar .map-brand-actions { gap: 3px; }
+}
+@media print {
+  .map-editor, .map-edit-trigger { display: none !important; }
+}
