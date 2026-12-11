@@ -77,12 +77,14 @@
   let dirty = false;
   let saving = false;
   let pendingCard;
+  let cardsLoaded = false;
+  let cardRequest;
 
-  async function request(path, options = {}) {
+  async function request(path, options = {}, timeout = 20000) {
     const response = await fetch(endpoint + path, {
       cache: "no-store",
       credentials: "omit",
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(timeout),
       ...options,
     });
     if (!response.ok) {
@@ -91,6 +93,21 @@
       throw error;
     }
     return response.json();
+  }
+
+  function temporaryFailure(error) {
+    return ["TypeError", "TimeoutError", "AbortError"].includes(error.name)
+      || [408, 429, 500, 502, 503, 504].includes(error.status);
+  }
+
+  async function requestWithRetry(path, options, onRetry) {
+    try {
+      return await request(path, options);
+    } catch (error) {
+      if (!temporaryFailure(error)) throw error;
+      onRetry?.();
+      return request(path, options);
+    }
   }
 
   function message(text, error = false) {
@@ -121,13 +138,18 @@
     if (option) option.textContent = data.title + " · " + feature.dataset.quarter;
   }
 
-  async function refreshCards() {
-    const updates = await request("/cards");
-    for (const [id, data] of Object.entries(updates)) updateCard(id, data);
+  function refreshCards(initial = false) {
+    if (cardRequest) return cardRequest;
+    const read = initial ? request("/cards", {}, 8000) : requestWithRetry("/cards");
+    cardRequest = read.then(updates => {
+      for (const [id, data] of Object.entries(updates)) updateCard(id, data);
+      cardsLoaded = true;
+    }).finally(() => { cardRequest = undefined; });
+    return cardRequest;
   }
 
   let loaded = false;
-  const initialLoad = refreshCards().catch(() => {}).finally(() => { loaded = true; });
+  const initialLoad = refreshCards(true).catch(() => {}).finally(() => { loaded = true; });
   printButton?.addEventListener("click", event => {
     if (loaded) return;
     event.stopImmediatePropagation();
@@ -156,6 +178,34 @@
     (isEditor ? selector : login.elements.password).focus();
   }
 
+  async function loadCurrentCard(id) {
+    if (cardsLoaded) return;
+    saveButton.disabled = true;
+    message("Загружаем сохранённый текст карточки…");
+    try {
+      await refreshCards();
+      if (!dialog.open || form.hidden || editingId !== id) return;
+      if (!dirty) fill(id);
+      else if (Number(form.dataset.revision) === cards.get(id).data.revision) {
+        saveButton.disabled = false;
+        message("");
+      } else {
+        refreshButton.hidden = false;
+        message("У карточки есть более свежая версия. Загрузите её перед сохранением.", true);
+      }
+    } catch {
+      if (!dialog.open || form.hidden || editingId !== id) return;
+      refreshButton.hidden = false;
+      message("Вход выполнен. Сохранённый текст пока не загрузился. Повторите загрузку карточки.", true);
+    }
+  }
+
+  function openCard(id) {
+    fill(id);
+    setMode(true);
+    void loadCurrentCard(id);
+  }
+
   function showEditing(active) {
     mode.hidden = !active;
     quarters.classList.toggle("is-editing", active);
@@ -179,8 +229,7 @@
   trigger.addEventListener("click", () => {
     dialog.showModal();
     if (token && expires * 1000 > Date.now()) {
-      fill(editingId ?? selector.value);
-      setMode(true);
+      openCard(editingId ?? selector.value);
     } else signOut();
   });
   quarters.addEventListener("click", event => {
@@ -191,8 +240,7 @@
     dialog.showModal();
     const id = feature.dataset.entry;
     if (expires * 1000 > Date.now()) {
-      fill(id);
-      setMode(true);
+      openCard(id);
       return;
     }
     signOut();
@@ -227,25 +275,34 @@
     button.disabled = true;
     message("Входим…");
     try {
-      const session = await request("/login", {
+      const session = await requestWithRetry("/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ password }),
-      });
-      await refreshCards();
+      }, () => message("Сервер отвечает дольше обычного. Повторяем вход…"));
       if (!dialog.open) return;
       token = session.token;
       expires = session.expires;
       login.reset();
       showEditing(true);
       if (dirty || pendingCard) {
-        if (!dirty) fill(pendingCard);
+        if (dirty) {
+          setMode(true);
+          message("");
+          void loadCurrentCard(editingId);
+        } else openCard(pendingCard);
         pendingCard = undefined;
-        setMode(true);
-        message("");
-      } else dialog.close();
+      } else {
+        dialog.close();
+        if (!cardsLoaded) void refreshCards().catch(() => {});
+      }
     } catch (error) {
-      message(error.status === 401 ? "Пароль не подошёл." : "Сервис редактора недоступен. Попробуйте ещё раз.", true);
+      const text = error.status === 401
+        ? "Пароль не подошёл."
+        : temporaryFailure(error)
+          ? "Не удалось связаться с сервером редактора. Проверьте подключение и нажмите «Войти» ещё раз."
+          : "Сервер редактора вернул ошибку входа. Попробуйте ещё раз.";
+      message(text, true);
     } finally {
       button.disabled = false;
     }
@@ -259,23 +316,28 @@
       selector.value = editingId;
       return;
     }
-    fill(selector.value);
+    openCard(selector.value);
   });
 
   refreshButton.addEventListener("click", async () => {
     if (!canDiscard()) return;
+    const id = editingId;
+    refreshButton.disabled = true;
     try {
       await refreshCards();
-      fill(editingId);
+      if (!dialog.open || form.hidden || editingId !== id) return;
+      fill(id);
       message("Актуальная версия загружена.");
     } catch {
-      message("Не удалось загрузить актуальную версию.", true);
+      if (dialog.open && !form.hidden && editingId === id) message("Не удалось загрузить актуальную версию.", true);
+    } finally {
+      refreshButton.disabled = false;
     }
   });
 
   form.addEventListener("submit", async event => {
     event.preventDefault();
-    if (saving) return;
+    if (saving || !cardsLoaded || !refreshButton.hidden) return;
     const id = editingId;
     const data = Object.fromEntries(editableFields.map(field => [field, form.elements[field].value.trim()]));
     data.benefits = form.elements.benefits.value.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
