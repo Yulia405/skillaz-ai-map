@@ -2,8 +2,9 @@
   const endpoint = "https://skillaz-ai-map-editor-api.zhiltsova-yuliaorel.chatgpt.site/api";
   const features = [...document.querySelectorAll(".quarters button[data-entry]")];
   const printFeatures = [...document.querySelectorAll(".print-quarters .print-feature")];
-  const brandbar = document.querySelector(".brandbar");
-  if (!features.length || !brandbar) return;
+  const trigger = document.querySelector(".map-edit-trigger");
+  const printButton = document.querySelector(".brandbar .print-button");
+  if (!features.length || !trigger) return;
 
   const cards = new Map(features.map((feature, index) => [feature.dataset.entry, {
     feature,
@@ -18,19 +19,6 @@
       benefits: feature.dataset.value.split(" | "),
     },
   }]));
-
-  const trigger = document.createElement("button");
-  trigger.type = "button";
-  trigger.className = "map-edit-trigger";
-  trigger.title = "Редактировать карту";
-  trigger.setAttribute("aria-label", trigger.title);
-  trigger.textContent = "✎";
-  const brandActions = document.createElement("div");
-  brandActions.className = "map-brand-actions";
-  const printButton = brandbar.querySelector(".print-button");
-  if (printButton) brandActions.append(printButton);
-  brandActions.append(trigger);
-  brandbar.append(brandActions);
 
   const dialog = document.createElement("dialog");
   dialog.className = "map-editor";
