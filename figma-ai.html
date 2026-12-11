@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skillaz AI в LMS</title>
+<style>
+@font-face{font-family:Inter;src:url(/skillaz-ai-map/map-v3/assets/inter-roadmap-regular.woff2) format('woff2');font-weight:400 500;font-display:swap}
+@font-face{font-family:Inter;src:url(/skillaz-ai-map/map-v3/assets/inter-roadmap-semibold.woff2) format('woff2');font-weight:600 900;font-display:swap}
+:root{--surface:#eef2f8;--border:#d7e1ee;--ink:#000;--muted:#5e6c77;--soft:#8da0b0;--blue:#0070ff;--purple:#9054ea;--rail:clamp(128px,16.6667vw,256px);--head:clamp(48px,4.1667vw,64px);--pad:clamp(13px,1.5625vw,24px);color:var(--ink);font:clamp(12px,.92vw,14px)/1.44 Inter,Arial,sans-serif}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--surface)}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+button{border:0;background:none}a{color:inherit}h1,h2,h3,h4,p{margin:0}img{display:block;max-width:100%}
+.app{height:100%;display:grid;grid-template-columns:var(--rail) minmax(0,1fr);grid-template-rows:var(--head) minmax(0,1fr);position:relative}
+.sidebar{grid-row:1/-1;min-width:0;padding:0 clamp(8px,1.05vw,16px);display:flex;flex-direction:column;overflow:auto}
+.brand,.mobile-brand{height:var(--head);display:flex;flex:none;align-items:center;gap:4px}
+.brand img,.mobile-brand img{max-block-size:24px;width:auto;object-fit:contain}
+.brand img:last-child,.mobile-brand img:last-child{max-width:85px}
+.ui-icon{width:var(--is,16px);height:var(--is,16px);flex:none;display:inline-block;background:currentColor;mask:var(--icon) center / contain no-repeat;-webkit-mask:var(--icon) center / contain no-repeat}
+.nav-search{display:flex;align-items:center;gap:9px;padding:8px 0;color:var(--muted)}
+.nav-search .ui-icon:last-child{margin-left:auto}
+.nav{list-style:none;padding:9px 0 0;margin:0;border-top:1px solid #dfe5ec}
+.nav li{display:flex;align-items:center;gap:8px;min-height:clamp(32px,2.88vw,44px);padding:3px 6px}
+.nav li span:nth-child(2){min-width:0}
+.nav li>.ui-icon:first-child,.nav-support .ui-icon{color:var(--muted);--is:20px}.nav li>.ui-icon:last-child:not(:first-child){color:var(--muted);margin-left:auto;--is:13px}
+.nav-support{margin-top:clamp(16px,5vw,75px);padding:15px 6px;border-top:1px solid #dfe5ec;display:flex;align-items:center;gap:8px}
+.top{display:flex;align-items:center;justify-content:flex-end;gap:clamp(7px,1vw,16px);min-width:0;padding:0 16px}
+.mobile-brand,.mobile-menu{display:none}
+.trigger{display:flex;gap:8px;align-items:center;padding:7px 8px;color:var(--purple);font-weight:600;border-radius:8px}
+.trigger:hover{background:#e8e0f8}.user{display:flex;align-items:center;gap:8px;white-space:nowrap}.user img{width:32px;height:32px;border-radius:50%;object-fit:cover}.bell{color:var(--muted)}
+.page{grid-column:2;min-height:0;overflow:auto;margin-right:16px;background:white;border-radius:16px 16px 0 0;padding:var(--pad)}
+h1{font-size:clamp(20px,1.82vw,28px);line-height:1.24;font-weight:650;letter-spacing:-.036em}
+.home>h1{margin-bottom:var(--pad)}.summary{background:var(--surface);border-radius:16px;padding:var(--pad)}
+h2{font-size:1.22em;font-weight:650;line-height:1.35}.summary h2{display:flex;align-items:center;gap:9px}.summary h2 .ui-icon{color:var(--purple)}
+.sub{color:var(--muted);margin-top:3px}.chips{display:flex;flex-wrap:wrap;gap:7px}.summary .chips{margin:12px 0 16px}.chip{padding:4px 11px;background:var(--surface);border-radius:20px;text-align:left;max-width:100%;overflow-wrap:anywhere;line-height:1.45}
+.summary .chip{background:#fff;color:var(--muted);font-size:.92em}.summary .chip.current{background:#000;color:#fff}.chip em{color:var(--soft);font-style:normal}.chip[data-prompt]:hover{background:#e1e9f4}
+.summary-cards,.course-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1vw,16px)}
+.summary-cards article{padding:clamp(10px,1.05vw,16px);border-radius:16px;background:#fff;display:grid;gap:10px;align-content:start}
+.kind{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:.95em}.kind .ui-icon{--is:16px}
+.summary-cards strong{display:block;font-weight:600;min-height:2.7em;line-height:1.32}.summary-cards small{display:block;color:#ff4d40}.badge{display:inline-flex;width:fit-content;padding:3px 7px;border-radius:8px;font-size:.92em;background:#eaf3ff;color:var(--blue)}.badge.purple{background:#f5effe;color:var(--purple)}.badge.neutral{background:var(--surface);color:var(--muted)}
+.course-list{margin-top:var(--pad);display:grid;gap:15px}.course-cards article{position:relative;border:1px solid var(--border);border-radius:16px;overflow:hidden}.course-cards img{width:100%;aspect-ratio:2.24;object-fit:cover;background:var(--surface)}.course-cards .badge{position:absolute;top:10px;left:10px}.course-cards .course-copy{padding:12px;display:grid;gap:8px}.course-cards .course-copy strong{line-height:1.3}
+.course-toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--pad);gap:10px}.back{display:flex;align-items:center;gap:7px;padding:5px 0;font-weight:600}.language{padding:6px 11px;border:1px solid var(--border);border-radius:12px;white-space:nowrap}
+.course-grid{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:var(--pad)}
+.course-info h1{font-size:clamp(18px,1.55vw,24px)}.stat-line{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0 12px}.stat-line .kind{gap:4px}.stat-line img{width:15px;height:15px}.course-info .description{line-height:1.6}.meter{height:8px;border-radius:20px;background:#d9e0e8;margin:5px 0 12px}.meter-label{color:var(--muted);margin-top:14px}.meter-label b{color:#000;font-weight:400}.topic-tags{display:flex;flex-wrap:wrap;gap:5px}.topic-tags span{padding:4px 7px;border-radius:8px;background:var(--surface);color:var(--muted)}.topic-tags span:nth-child(1){color:var(--purple);background:#f5effe}.topic-tags span:nth-child(2){color:#2877a0;background:#e2f4ff}.topic-tags span:nth-child(3){color:#806000;background:#faf0cd}
+.course-tabs{display:flex;gap:16px;overflow:auto;white-space:nowrap;border-bottom:1px solid var(--border);padding:0;margin:18px 0}.course-tabs button{padding:7px 0 10px;color:var(--muted)}.course-tabs button.current{box-shadow:inset 0 -3px #000;color:#000;font-weight:600}
+.entries{border:1px solid var(--border);border-radius:16px;overflow:hidden}.entries button{display:flex;align-items:center;gap:10px;width:100%;padding:11px 14px;text-align:left}.entries button+button{border-top:1px solid var(--border)}.entries button:hover,.entries button.current{background:#f6f9ff}.tile,.material-icon{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;flex:none;background:#eaf3ff;color:var(--blue)}.entries .tile{width:40px;height:40px}.entries .tile .ui-icon{--is:19px}.entries strong,.entries small{display:block}.entries small{color:var(--muted);margin-top:3px}
+.course-aside{border-left:1px solid var(--border);padding-left:var(--pad)}.course-cover{width:100%;object-fit:cover;aspect-ratio:2.24;border-radius:13px;background:var(--surface)}.course-actions{display:flex;gap:8px;margin:9px 0 22px}.primary{border-radius:12px;color:#fff;background:var(--blue);padding:9px 13px;font-weight:650}.course-actions .primary{flex:1}.square{border-radius:10px;background:var(--surface);display:grid;place-items:center;width:40px;flex:none}
+.course-facts{display:grid;grid-template-columns:1fr 1.15fr;gap:9px 4px;align-items:start;font-size:.92em}.course-facts dt{color:var(--muted)}.course-facts dd{margin:0;display:flex;align-items:center;gap:6px}.course-facts img{width:24px;height:24px;border-radius:50%;object-fit:cover}
+.mobile-course-cover{display:none}
+.drawer{z-index:2;position:absolute;top:var(--head);right:16px;bottom:16px;width:clamp(320px,29.1667vw,448px);background:#fff;box-shadow:0 3px 16px #7090b03d;border-radius:16px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+.drawer[hidden]{display:none}
+.chat-head{min-height:clamp(45px,3.65vw,56px);display:flex;align-items:center;justify-content:space-between;padding:6px 16px;gap:10px;font-size:1.14em}.chat-head strong{font-weight:650}.chat-tools{display:flex;gap:4px}
+.icon-btn{display:inline-grid;place-items:center;color:#000;padding:7px;border-radius:8px}.icon-btn:hover{background:var(--surface)}
+.chat-body{min-height:0;overflow:auto;overscroll-behavior:contain}.welcome{min-height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px;padding:12px 24px;text-align:center}.welcome>img{width:36px;height:36px}.welcome h2{margin-bottom:7px;font-size:1.29em}.welcome p{color:var(--muted);max-width:31ch;margin:auto}
+.groups{display:grid;gap:10px;width:100%;text-align:left}.prompt-group{border:1px solid var(--border);border-radius:16px;background:#fff;overflow:hidden}.group-title{padding:12px 14px;display:flex;align-items:center;text-align:left;gap:9px;width:100%}.group-title .ui-icon{color:var(--muted);--is:18px}.group-title .ui-icon:last-child{margin-left:auto;color:var(--soft);--is:14px}.prompt-group .chips{padding:0 14px 14px;gap:5px}.chips[hidden]{display:none}
+.composer{display:flex;align-items:center;gap:8px;margin:0 16px 16px;padding:3px 5px 3px 11px;min-height:clamp(42px,3.25vw,50px);border:1px solid var(--border);border-radius:12px;background:#fff}.composer:focus-within{border-color:var(--blue)}.composer input{width:100%;padding:6px 0;min-width:0;border:none;outline:none!important;background:transparent}.composer input::placeholder{color:var(--soft)}
+.send{display:grid;place-items:center;border-radius:8px;width:32px;height:32px;color:#fff;background:var(--blue);flex:none;font-size:17px;font-weight:700}.send[hidden]{display:none}
+.thread{display:grid;gap:12px;padding:0 16px 18px}.bubble{justify-self:end;max-width:95%;background:var(--surface);border-radius:12px;padding:9px 12px;overflow-wrap:anywhere}.response{display:grid;gap:8px;min-width:0}.response p,.response ol{line-height:1.55}.response ol{margin:0;padding-left:22px}
+.material{display:grid;grid-template-columns:44px minmax(0,1fr) 12px;align-items:center;gap:8px;text-align:left;padding:7px 9px;border:1px solid var(--border);border-radius:16px;min-width:0}.material:hover{background:#f8fbff}.material img.thumbnail{width:44px;height:44px;object-fit:cover;border-radius:12px}.material strong{display:block;font-weight:650;line-height:1.3}.material small{display:block;color:var(--muted);margin-top:3px;font-size:.97em}.material small.crumb{color:var(--soft)}.material .ui-icon{--is:19px}.material .chevron{color:var(--soft);--is:12px}
+.feedback{display:flex;gap:7px;color:var(--muted)}.feedback .icon-btn{color:inherit;padding:5px 3px}.feedback .icon-btn[aria-pressed=true]{color:var(--blue)}.suggestions{margin-top:6px}
+.article{max-width:68ch}.article>h1{margin-bottom:12px}.article p,.article ol{font-size:1.08em;line-height:1.6}.article>h2{margin-top:18px}
+.on-tour{outline:2px solid var(--purple);outline-offset:3px}
+@media(min-width:1000px){.summary-cards article{min-height:152px}}
+@media(max-height:520px){.welcome{justify-content:flex-start;gap:9px;padding-block:9px}.welcome>img{width:28px;height:28px}.group-title{padding-block:8px}.groups{gap:6px}.composer{margin-bottom:10px}}
+@media(max-width:725px){.nav li{gap:5px}.nav li>.ui-icon:last-child:not(:first-child){display:none}.course-aside{padding-left:10px}.course-facts{display:none}.course-actions .square{display:none}.course-tabs{gap:10px}}
+@media(max-width:640px){
+ :root{font-size:14px;--head:64px;--pad:16px}.app{grid-template-columns:minmax(0,1fr)}.sidebar{display:none}.page{grid-column:1;margin:0;padding:16px}.top{justify-content:flex-end;padding:0 16px;gap:8px}.mobile-brand{display:flex;margin-right:auto}.mobile-brand img:first-child{max-block-size:25px}.mobile-brand img:last-child{max-width:86px}.mobile-menu{display:grid;place-items:center;color:var(--muted)}.top .bell,.user span,.user .ui-icon,.trigger span.text{display:none}.trigger .ui-icon{--is:23px}.home>h1{font-size:22px}.summary-cards,.course-cards{grid-template-columns:minmax(0,1fr)}.summary .chips{font-size:.88em}.summary-cards strong{min-height:0}.course-cards article:nth-child(n+2){display:none}.course-grid{display:block}.course-aside{border:0;padding:0;margin-top:12px}.course-aside .course-cover,.course-info .description,.course-info .topic-tags{display:none}.mobile-course-cover{display:block;margin:0 0 16px}.course-toolbar{margin:0 0 16px}.course-info h1{font-size:22px;line-height:1.44}.drawer{left:0;right:0;bottom:0;width:auto;border-radius:16px 16px 0 0}.welcome{padding-inline:16px;gap:12px}.thread{padding-inline:14px}.composer{margin-inline:14px}.course-actions{position:sticky;bottom:0;background:#fff;margin:0;padding:5px 0}.course-actions .primary{min-height:46px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" aria-label="Разделы LMS"></aside>
+  <header class="top"></header>
+  <main class="page" id="workspace"></main>
+  <aside class="drawer" id="assistant" aria-label="Skillaz AI" hidden>
+    <header class="chat-head"><strong>Skillaz AI</strong><div class="chat-tools"></div></header>
+    <div class="chat-body"></div>
+    <form class="composer"><input aria-label="Написать сообщение" placeholder="Написать сообщение" autocomplete="off" maxlength="250"><button class="send" type="submit" aria-label="Отправить" hidden></button></form>
+  </aside>
+</div>
+<script>
+/*MAP_SESSION*/
+const demo=typeof MAP_ENTRY==='string'&&MAP_ENTRY==='tutor'?'tutor':'search';
+const session=typeof MAP_SESSION==='number'?MAP_SESSION:0;
+const asset='/skillaz-ai-map/figma-ai-assets/';
+const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char]);
+const icon=name=>'<span class="ui-icon" aria-hidden="true" style="--icon:url('+asset+name+'.svg)"></span>';
+const img=(file,alt='',cls='')=>'<img class="'+cls+'" src="'+asset+file+'" alt="'+alt+'" decoding="async">';
+const brand=cls=>'<div class="'+cls+'" role="img" aria-label="Skillaz">'+img('logo-word.svg')+img('logo-mark.svg')+'</div>';
+const inlineButton=(label,action,ico)=>'<button type="button" class="icon-btn" data-action="'+action+'" aria-label="'+label+'" title="'+label+'">'+icon(ico)+'</button>';
+const groups={
+ adaptation:{title:'Разобраться с адаптацией',icon:'compass',chips:['Что мне сделать сегодня','Покажи сводку','Объясни мою задачу']},
+ search:{title:'Найти материалы',icon:'chevron-up',chips:['Найди материал по описанию','Найди инструкцию','Найди обучение','Собери материалы по теме']},
+ tutor:{title:'Помочь с обучением и развитием',icon:'education',chips:['Объясни материал','Дай практическое задание','Подбери обучение']}
+};
+const nav=[['team','Моя команда'],['company','Моя компания'],['request','Заявки и запросы'],['trend','Эффективность'],['education','Обучение'],['career','Карьера'],['rocket','Наставничество'],['trophy','Оценка'],['folder','Другое'],['external','Внешние ссылки']];
+const overview=[
+ ['compass','План адаптации','Пройти тест на знание регламента информационной безопасности','В процессе','до 13 сен (−1 дн.)'],
+ ['education','Курс','Корпоративная культура: как её не испортить и построить','В процессе','до 13 сен (−1 дн.)'],
+ ['trophy','Оценка','Пульс команды: квартальная оценка','Не начата','до 14 сен (сегодня)']
+];
+const lessons=[
+ ['О курсе','Видео · 12 мин'],['Типы фидбека в работе','Статья · 8 мин'],['Мини-тест по базовым понятиям','Тест · 10 мин'],
+ ['Situation → Behavior → Impact','Статья · 15 мин'],['Практика: сформулировать фидбек','Задание · 25 мин']
+];
+const materials=[
+ {id:'returns',name:'Возвраты в магазине',type:'Онлайн-курс',photo:'returns-course.webp'},
+ {id:'pdf',name:'Памятка по возврату.pdf',type:'Файл курса «Возвраты в магазине»',icon:'file'},
+ {id:'kb',name:'Как сделать возврат на кассе',type:'Статья базы знаний',crumb:'Продажи и касса › Возвраты',icon:'article'},
+ {id:'feedback',name:'Эффективная обратная связь в команде',type:'Онлайн-курс',photo:'feedback-course.webp'}
+];
+const state={open:false,group:'adaptation',workspace:demo==='tutor'?'course':'home',source:'',focusLesson:0,tab:'Содержание',thread:[],liked:null};
+const $=selector=>document.querySelector(selector);
+const drawer=$('.drawer'),chat=$('.chat-body'),composer=$('.composer'),input=composer.querySelector('input'),send=$('.send'),work=$('#workspace');
+function staticShell(){
+ $('.sidebar').innerHTML=brand('brand')+'<div class="nav-search">'+icon('search-menu')+'<span>Поиск по меню</span>'+icon('collapse')+'</div><ul class="nav">'+nav.map(([ico,label],i)=>'<li>'+icon(ico)+'<span>'+label+'</span>'+(i?icon('chevron-down'):'')+'</li>').join('')+'</ul><div class="nav-support">'+icon('support')+'<span>Поддержка</span></div>';
+ $('.top').innerHTML=brand('mobile-brand')+'<button type="button" class="trigger" data-action="toggle-drawer" aria-label="Skillaz AI" aria-controls="assistant" aria-expanded="false">'+icon('ai-small')+'<span class="text">Skillaz AI</span></button><span class="bell">'+icon('bell')+'</span><div class="user">'+img('avatar.webp')+'<span>Виктория Миронова</span>'+icon('chevron-down')+'</div><span class="mobile-menu">'+icon('menu')+'</span>';
+ send.innerHTML=icon('send');
+ $('.chat-tools').innerHTML=inlineButton('Новый диалог','new-chat','new-chat')+inlineButton('Закрыть Skillaz AI','close-drawer','close');
+}
+function home(){
+ const courses=['HR-старт: с чего начинается работа с людьми','Собеседование будущего: как найти того, кто не ищет работу','Собеседование будущего: как найти того, кто не ищет работу'];
+ const filters=['Что мне сделать сегодня|3','Какие курсы мне назначены|11','Что у меня по ИПР|1','Что важного по адаптации|2','Что мне нужно пройти по оценке|3','Какие еще задания у меня есть|7'];
+ return '<div class="home"><h1>Добрый день, Виктория</h1><section class="summary"><h2>Собрали важное для вас '+icon('ai-small')+'</h2><p class="sub">Сначала показываем то, что требует вашего действия раньше</p><div class="chips">'+filters.map((label,i)=>{const [name,n]=label.split('|');return '<span class="chip '+(i===0?'current':'')+'">'+name+' <em>'+n+'</em></span>';}).join('')+'</div><div class="summary-cards">'+overview.map(([glyph,kind,title,badge,limit],i)=>'<article><span class="kind">'+icon(glyph)+kind+'</span><strong>'+title+'</strong><span class="badge '+(i===2?'neutral':'')+'">'+badge+'</span><small>'+limit+'</small></article>').join('')+'</div></section><section class="course-list"><h2>Продолжите обучение</h2><div class="course-cards">'+courses.map((title,i)=>'<article>'+img('home-'+(i+1)+'.webp')+'<span class="badge '+(i?'':'purple')+'">'+(i?'Рекомендовано':'Обязательное')+'</span><div class="course-copy"><strong>'+title+'</strong><span class="kind">'+icon('course-kind')+'Онлайн-курс</span></div></article>').join('')+'</div></section></div>';
+}
+function course(){
+ const cover=cls=>img('feedback-course.webp','Иллюстрация к курсу по обратной связи',cls+' course-cover');
+ const faculty=[['author.webp','Михаил Ушаков'],['curator-1.webp','Ева Сергеева'],['curator-2.webp','Александра Коновалова'],['curator-3.webp','Михаил Сергеев']];
+ return '<div class="course-toolbar"><button type="button" class="back" data-action="back-work">← Назад</button><span class="language">🇷🇺 Русский</span></div><div class="course-grid"><div class="course-info">'+cover('mobile-course-cover')+'<h1>Эффективная обратная связь в команде: как давать и принимать фидбек</h1><div class="stat-line"><span class="kind">'+icon('course-kind')+'Онлайн-курс</span><span class="kind">'+img('star.svg')+'4.5</span><span class="kind">'+icon('clock')+'2ч 30мин</span></div><p class="description">Разберём модель SBI, сложные разговоры и практику в рабочих сценариях, чтобы давать обратную связь спокойно, конкретно и по делу.</p><div class="meter-label">Пройдено <b>0 из 11</b></div><div class="meter"></div><div class="topic-tags"><span>Soft skills</span><span>Коммуникации</span><span>Тимлид</span><span>SBI</span><span>Встречи 1:1</span></div><div class="course-tabs" aria-label="Разделы курса">'+['Содержание','Материалы','Обсуждение','Рекомендуемые курсы'].map(label=>'<button type="button" data-tab="'+label+'" class="'+(label===state.tab?'current':'')+'">'+label+'</button>').join('')+'</div>'+courseContent()+'</div><aside class="course-aside">'+cover('desktop-course-cover')+'<div class="course-actions"><button type="button" class="primary" data-action="lesson">Начать обучение</button><span class="square">'+icon('bookmark')+'</span><span class="square">'+icon('link')+'</span></div><dl class="course-facts"><dt>Тип назначения</dt><dd><span class="badge purple">Обязательное</span></dd><dt>Назначено</dt><dd>17 фев 2026 12:00</dd><dt>Дедлайн</dt><dd>—</dd>'+faculty.map(([pic,name],i)=>'<dt>'+(['Автор','Кураторы','',''][i])+'</dt><dd>'+img(pic)+name+'</dd>').join('')+'</dl></aside></div>';
+}
+function courseContent(){
+ if(state.tab==='Материалы')return '<div class="entries"><button type="button" data-source="pdf"><span class="tile">'+icon('file')+'</span><span><strong>Материалы курса</strong><small>Памятка · PDF</small></span></button></div>';
+ if(state.tab==='Обсуждение')return '<p class="sub">Здесь появится обсуждение курса.</p>';
+ if(state.tab==='Рекомендуемые курсы')return '<div class="response">'+materialCard(materials[3])+'</div>';
+ return '<div class="entries">'+lessons.map(([label,meta],i)=>'<button type="button" data-lesson="'+i+'" class="'+(i===state.focusLesson?'current':'')+'"><span class="tile">'+icon(i===4?'education':i===2?'file':'article')+'</span><span><strong>'+label+'</strong><small>'+meta+'</small></span></button>').join('')+'</div>';
+}
+function documentView(){
+ const material=materials.find(m=>m.id===state.source);
+ if(state.source==='lesson')return '<section class="article"><button type="button" class="back" data-action="back-work">← Назад</button><h1>'+esc(lessons[state.focusLesson][0])+'</h1><p>Чтобы дать полезную обратную связь, назовите конкретную ситуацию, опишите наблюдаемое поведение и объясните его влияние на работу команды.</p><h2>Пример по модели SBI</h2><p>На встрече в понедельник ты перебил коллегу до конца его объяснения. Из-за этого команда не успела уточнить следующий шаг.</p></section>';
+ if(!material)return home();
+ return '<section class="article"><button type="button" class="back" data-action="back-work">← Назад</button><p class="sub">'+esc(material.type)+'</p><h1>'+esc(material.name)+'</h1><p>Возвраты в магазине оформляются по корпоративной инструкции. Перед операцией проверьте покупку и состояние товара.</p><h2>Порядок действий</h2><ol><li>Найдите операцию продажи на кассе.</li><li>Укажите позицию и причину возврата.</li><li>Подтвердите операцию и выдайте чек покупателю.</li></ol></section>';
+}
+function renderWork(){
+ work.innerHTML=state.workspace==='course'?course():state.workspace==='source'?documentView():home();
+ work.scrollTop=0;
+}
+function renderChat(){
+ drawer.hidden=!state.open;
+ $('.trigger').setAttribute('aria-expanded',String(state.open));
+ if(!state.open)return;
+ if(!state.thread.length){
+  chat.innerHTML='<div class="welcome">'+img('ai-mark.svg')+'<div><h2>Чем помочь?</h2><p>Напишите свой вопрос или выберите действие ниже</p></div><div class="groups">'+Object.entries(groups).map(([id,group])=>'<section class="prompt-group"><button type="button" class="group-title" data-group="'+id+'" aria-expanded="'+(state.group===id)+'">'+icon(group.icon)+'<span>'+group.title+'</span>'+icon(state.group===id?'search':'chevron-down-chat')+'</button><div class="chips" '+(state.group!==id?'hidden':'')+'>'+group.chips.map(prompt=>'<button type="button" class="chip" data-prompt="'+esc(prompt)+'">'+esc(prompt)+'</button>').join('')+'</div></section>').join('')+'</div></div>';
+ }else{
+  chat.innerHTML='<div class="thread">'+state.thread.map(row=>'<p class="bubble">'+esc(row.query)+'</p><div class="response">'+row.reply+'</div>').join('')+feedback()+'</div>';
+ }
+ chat.scrollTop=state.thread.length>1?chat.scrollHeight:0;
+}
+function feedback(){
+ return '<div class="feedback" aria-label="Оценка ответа">'+inlineButton('Копировать ответ','copy','copy')+inlineButton('Ответ полезен','like','like').replace('aria-label','aria-pressed="'+(state.liked==='like')+'" aria-label')+inlineButton('Ответ не помог','dislike','dislike').replace('aria-label','aria-pressed="'+(state.liked==='dislike')+'" aria-label')+'</div>';
+}
+function materialCard(m){
+ return '<button type="button" class="material" data-source="'+m.id+'">'+(m.photo?img(m.photo,'','thumbnail'):'<span class="material-icon">'+icon(m.icon==='file'?'article':m.icon==='article'?'file':m.icon)+'</span>')+'<span><strong>'+m.name+'</strong><small>'+m.type+'</small>'+(m.crumb?'<small class="crumb">'+m.crumb+'</small>':'')+'</span><span class="chevron">'+icon('chevron-card')+'</span></button>';
+}
+const coaching={
+ explain:'<p>Модель SBI помогает разобрать конкретный эпизод. Начните с ситуации, опишите наблюдаемое поведение и объясните его влияние.</p><p><b>Пример.</b> На встрече в понедельник ты перебил коллегу. Мы не успели выяснить, кто возьмёт следующий шаг.</p><div class="chips suggestions"><button type="button" class="chip" data-prompt="Дай практическое задание">Дай практическое задание</button></div>',
+ practice:'<p>На встрече коллега перебил сотрудника, который объяснял статус проекта. Сформулируйте обратную связь по модели SBI. Укажите ситуацию, поведение и влияние.</p>',
+ feedback:'<p>Ты обозначил ситуацию и конкретное поведение. Усиль часть про влияние: скажи, какой информации не хватило команде и что предложишь на следующей встрече.</p><div class="chips suggestions"><button type="button" class="chip" data-prompt="Подбери обучение">Подбери обучение</button></div>',
+ learn:'<p>Для этой цели подойдёт курс об обратной связи. После урока попробуй дать обратную связь по SBI на ближайшей встрече 1:1 и обсуди с коллегой, понятен ли следующий шаг.</p>'+materialCard(materials[3])
+};
+function responseFor(query){
+ const q=query.toLowerCase();
+ if(demo==='search'&&state.group!=='tutor')return '<p>Нашёл 3 подходящих материала</p>'+materials.slice(0,3).map(materialCard).join('');
+ if(/подбери|курс|обучен/.test(q))return coaching.learn;
+ if(/практи|кейс|задани/.test(q))return coaching.practice;
+ if(state.thread.length&&state.thread.at(-1).reply===coaching.practice)return coaching.feedback;
+ return coaching.explain;
+}
+function setInput(value){input.value=value;send.hidden=!value.trim();}
+function postQuery(){
+ const query=input.value.trim();
+ if(!query)return;
+ state.thread.push({query,reply:responseFor(query)});
+ state.liked=null;
+ setInput('');
+ renderChat();
+}
+function toggledDrawer(open){
+ state.open=open;
+ renderChat();
+ if(currentStatus==='manual'&&open)input.focus({preventScroll:true});
+}
+function quickPrompt(value){
+ const defaults={
+  'Найди материал по описанию':'Найди материал по описанию',
+  'Найди инструкцию':'Найди инструкцию по возврату',
+  'Найди обучение':'Найди обучение по возвратам',
+  'Собери материалы по теме':'Собери материалы по теме возвратов',
+  'Объясни материал':'Объясни модель SBI простыми словами'
+ };
+ setInput(defaults[value]??value);
+ input.focus({preventScroll:true});
+}
+function goSource(id){
+ state.source=id;
+ state.workspace=id==='feedback'?'course':'source';
+ renderWork();
+ if(demo==='search'&&id!=='feedback')toggledDrawer(false);
+}
+staticShell();
+renderWork();
+renderChat();
+document.addEventListener('click',event=>{
+ const element=event.target.closest('button');
+ if(!element)return;
+ if(event.isTrusted&&['playing','paused'].includes(currentStatus))setStatus('manual','Ручной режим');
+ const {action,prompt,group,source,tab,lesson}=element.dataset;
+ if(group){state.group=state.group===group?'':group;renderChat();return;}
+ if(prompt){quickPrompt(prompt);return;}
+ if(source){goSource(source);return;}
+ if(tab){state.tab=tab;renderWork();return;}
+ if(lesson!==undefined){state.focusLesson=Number(lesson);state.workspace='source';state.source='lesson';renderWork();return;}
+ if(action==='toggle-drawer'||action==='close-drawer')toggledDrawer(action==='toggle-drawer'&&!state.open);
+ if(action==='new-chat'){state.thread=[];state.group='adaptation';setInput('');renderChat();}
+ if(action==='lesson'){state.workspace='source';state.source='lesson';renderWork();}
+ if(action==='back-work'){state.workspace=state.workspace==='course'?'home':demo==='tutor'?'course':'home';if(state.workspace==='home'&&demo==='search')state.source='';renderWork();}
+ if(action==='like'||action==='dislike'){state.liked=state.liked===action?null:action;renderChat();}
+ if(action==='copy'){
+  input.value=chat.querySelector('.response')?.innerText.split('\n')[0]??'';
+  setInput(input.value);input.focus();input.select();
+ }
+});
+composer.addEventListener('submit',event=>{event.preventDefault();postQuery();});
+input.addEventListener('input',()=>{send.hidden=!input.value.trim();if(currentStatus==='playing')setStatus('manual','Ручной режим');});
+document.addEventListener('keydown',event=>{
+ if(event.key!=='Escape')return;
+ if(state.open){toggledDrawer(false);if(currentStatus==='playing')setStatus('manual','Ручной режим');}
+ else parent.postMessage('skillaz-map-close','*');
+});
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let currentStatus='ready',timer,index=0,cursor=null,nextAction,remaining=0,startedAt=0;
+const openGroup=group=>{state.group=group;renderChat();highlight('[data-group="'+group+'"]');};
+const start=()=>{toggledDrawer(true);highlight('.chat-head');};
+const focusLesson=()=>{state.focusLesson=3;renderWork();highlight('[data-lesson="3"]');};
+const sendText=()=>{postQuery();highlight('.response:last-of-type');};
+const searchTour=[
+ ['Открываем окно Skillaz AI из шапки LMS',start,1250],
+ ['В быстрых действиях выбираем «Найти материалы»',()=>openGroup('search'),1700],
+ ['Уточняем запрос в строке сообщения',()=>type('Найди материал про возвраты'),1600],
+ ['Skillaz AI подбирает курс, файл и статью',sendText,2800],
+ ['Из выдачи переходим к корпоративной инструкции',()=>goSource('kb'),2100]
+];
+const tutorTour=[
+ ['Открываем Skillaz AI со страницы курса',()=>{focusLesson();start();},1250],
+ ['Выбираем «Помочь с обучением и развитием»',()=>openGroup('tutor'),1600],
+ ['Просим объяснить модель SBI',()=>type('Объясни модель SBI простыми словами'),1600],
+ ['Тьютор объясняет материал на примере',sendText,2100],
+ ['Просим практическое задание по теме',()=>type('Дай практическое задание'),950],
+ ['Тьютор предлагает рабочую ситуацию',sendText,1800],
+ ['Вводим ответ и получаем обратную связь',()=>{setInput('На встрече коллега перебил сотрудника. Мы не уточнили статус проекта.');sendText();},2400],
+ ['Тьютор подбирает обучение и следующий шаг',()=>{setInput('Подбери обучение');sendText();},2700]
+];
+const tour=demo==='search'?searchTour:tutorTour;
+function highlight(selector){
+ cursor?.classList.remove('on-tour');
+ cursor=$(selector);
+ cursor?.classList.add('on-tour');
+}
+function report(caption){
+ parent.postMessage({type:'skillaz-map-tour',session,status:currentStatus,index,total:tour.length,caption},'*');
+}
+function setStatus(status,caption){
+ currentStatus=status;
+ if(status!=='playing'){
+  clearTimeout(timer);
+  if(status!=='paused'){nextAction=undefined;cursor?.classList.remove('on-tour');}
+ }
+ report(caption);
+}
+function schedule(action,delay){
+ nextAction=action;
+ remaining=delay;
+ if(currentStatus==='playing')arm();
+}
+function arm(){
+ startedAt=performance.now();
+ timer=setTimeout(()=>{const run=nextAction;nextAction=undefined;run?.();},remaining);
+}
+function type(text){
+ highlight('.composer');
+ if(reduced){setInput(text);return;}
+ const chars=Array.from(text);
+ let i=0;
+ const paint=()=>{
+  i=Math.min(i+3,chars.length);
+  setInput(chars.slice(0,i).join(''));
+  if(i<chars.length)schedule(paint,34);
+  else schedule(step,720);
+ };
+ paint();
+}
+function step(){
+ if(index===tour.length){setStatus('done','Демо завершено');return;}
+ const [caption,show,delay]=tour[index++];
+ report(caption);
+ show();
+ if(!nextAction)schedule(step,delay);
+}
+window.addEventListener('message',event=>{
+ if(event.source!==parent)return;
+ const data=event.data;
+ if(data?.type!=='skillaz-map-tour-control'||data.session!==session)return;
+ if(data.command==='start'&&currentStatus==='ready'){setStatus('playing');schedule(step,350);}
+ else if(data.command==='pause'&&currentStatus==='playing'){
+  remaining=Math.max(0,remaining-(performance.now()-startedAt));
+  setStatus('paused');
+ }else if(data.command==='play'&&currentStatus==='paused'){setStatus('playing');arm();}
+ else if(data.command==='manual'){setStatus('manual','Ручной режим');}
+});
+if(window===parent){setStatus('playing');schedule(step,450);}
+else report();
+</script>
+</body>
+</html>
