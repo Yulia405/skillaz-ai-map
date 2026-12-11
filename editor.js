@@ -1,6 +1,7 @@
 (() => {
   const endpoint = "https://skillaz-ai-map-editor-api.zhiltsova-yuliaorel.chatgpt.site/api";
-  const features = [...document.querySelectorAll(".quarters button[data-entry]")];
+  const quarters = document.querySelector(".quarters");
+  const features = [...(quarters?.querySelectorAll("button[data-entry]") ?? [])];
   const printFeatures = [...document.querySelectorAll(".print-quarters .print-feature")];
   const trigger = document.querySelector(".map-edit-trigger");
   const printButton = document.querySelector(".brandbar .print-button");
@@ -20,13 +21,21 @@
     },
   }]));
 
+  const mode = document.createElement("div");
+  mode.className = "map-edit-mode";
+  mode.hidden = true;
+  mode.innerHTML = `<p>Режим редактирования. Нажмите на любую карточку.</p>
+    <button type="button">Выйти из режима</button>`;
+  quarters.before(mode);
+  trigger.setAttribute("aria-pressed", "false");
+
   const dialog = document.createElement("dialog");
   dialog.className = "map-editor";
   dialog.setAttribute("aria-labelledby", "map-editor-title");
   dialog.innerHTML = `
     <header class="map-edit-head">
       <h2 id="map-editor-title">Редактировать карту</h2>
-      <button type="button" data-close aria-label="Закрыть">×</button>
+      <button type="button" data-close>К карте</button>
     </header>
     <form class="map-edit-login">
       <label>Пароль редактора
@@ -67,6 +76,7 @@
   let expires = 0;
   let dirty = false;
   let saving = false;
+  let pendingCard;
 
   async function request(path, options = {}) {
     const response = await fetch(endpoint + path, {
@@ -146,10 +156,18 @@
     (isEditor ? selector : login.elements.password).focus();
   }
 
+  function showEditing(active) {
+    mode.hidden = !active;
+    quarters.classList.toggle("is-editing", active);
+    trigger.setAttribute("aria-pressed", String(active));
+  }
+
   function signOut() {
     token = undefined;
     expires = 0;
+    pendingCard = undefined;
     login.reset();
+    showEditing(false);
     setMode(false);
     message("");
   }
@@ -164,6 +182,26 @@
       fill(editingId ?? selector.value);
       setMode(true);
     } else signOut();
+  });
+  quarters.addEventListener("click", event => {
+    const feature = event.target.closest("button[data-entry]");
+    if (!token || !feature || !cards.has(feature.dataset.entry)) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    dialog.showModal();
+    const id = feature.dataset.entry;
+    if (expires * 1000 > Date.now()) {
+      fill(id);
+      setMode(true);
+      return;
+    }
+    signOut();
+    pendingCard = id;
+    message("Сессия закончилась. Войдите снова, чтобы отредактировать карточку.", true);
+  }, { capture: true });
+  mode.querySelector("button").addEventListener("click", () => {
+    signOut();
+    trigger.focus();
   });
   dialog.querySelector("[data-close]").addEventListener("click", () => {
     if (canDiscard()) dialog.close();
@@ -195,13 +233,17 @@
         body: JSON.stringify({ password }),
       });
       await refreshCards();
+      if (!dialog.open) return;
       token = session.token;
       expires = session.expires;
       login.reset();
-      if (!dialog.open) return;
-      if (!dirty) fill(editingId ?? selector.value);
-      setMode(true);
-      message("");
+      showEditing(true);
+      if (dirty || pendingCard) {
+        if (!dirty) fill(pendingCard);
+        pendingCard = undefined;
+        setMode(true);
+        message("");
+      } else dialog.close();
     } catch (error) {
       message(error.status === 401 ? "Пароль не подошёл." : "Сервис редактора недоступен. Попробуйте ещё раз.", true);
     } finally {

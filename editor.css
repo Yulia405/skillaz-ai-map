@@ -22,6 +22,34 @@
   color: white;
   border-color: #8f89b4;
 }
+.map-edit-trigger[aria-pressed="true"] { color: #fff; border-color: #8f89b4; background: #ffffff1a; }
+.map-edit-mode {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 0 0 14px;
+  padding: 9px 12px;
+  color: #383068;
+  background: #eeebf8;
+  border: 1px solid #dcd5f1;
+  border-radius: 10px;
+  font-size: 14px;
+}
+.map-edit-mode[hidden] { display: none; }
+.map-edit-mode p { margin: 0; }
+.map-edit-mode button {
+  padding: 5px 9px;
+  border: 1px solid #c2b8e1;
+  border-radius: 6px;
+  color: inherit;
+  background: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+.quarters.is-editing .feature:hover,
+.quarters.is-editing .feature:focus-visible { outline: 2px solid #6a50ab; outline-offset: 2px; }
 .map-editor {
   box-sizing: border-box;
   width: min(560px, calc(100% - 28px));
@@ -83,5 +111,5 @@
   .brandbar .map-brand-actions { gap: 3px; }
 }
 @media print {
-  .map-editor, .map-edit-trigger { display: none !important; }
+  .map-editor, .map-edit-trigger, .map-edit-mode { display: none !important; }
 }
