@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Карта компетенций и разметка навыками</title>
+<style>
+:root{color:#14152b;background:#eef2f6;font-family:Inter,Arial,sans-serif;font-size:clamp(12px,1.3vw,15px);--ink:#14152b;--muted:#52647a;--line:#dce4ee;--dark:#12132a;--pale:#f0f3f8;--ai:#5142ad;--ai-pale:#f2effc}
+*{box-sizing:border-box}
+body,h1,h2,h3,p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #6650cf;outline-offset:3px}
+button:disabled{opacity:.55;cursor:not-allowed}
+.shell{min-height:100dvh;display:grid;grid-template-columns:158px minmax(0,1fr)}
+.sidebar{padding:17px 13px;display:grid;align-content:start;gap:12px}
+.brand{height:28px;display:flex;align-items:center}
+.brand img{width:26px;height:auto;margin-right:5px}
+.brand b{font-size:23px;letter-spacing:-.08em}
+.menu-search{padding:10px 0;color:var(--muted);border-bottom:1px solid var(--line);font-size:.87rem}
+.sidebar nav{display:grid;gap:6px}
+.nav-item{padding:8px 7px;border-radius:8px;color:#364354;line-height:1.28}
+.nav-item.current{background:#e2e8f1;color:var(--ink);font-weight:700}
+.workspace{padding:0 12px 12px 0;min-width:0}
+.topbar{min-height:55px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.area,.avatar{font-weight:700}
+.area{background:white;border:1px solid #e6ebf0;border-radius:10px;padding:8px 10px}
+.avatar{display:grid;place-items:center;min-height:32px;min-width:32px;border-radius:50%;background:#dfebfb;color:#28579e}
+.content{min-height:calc(100dvh - 68px);background:white;border-radius:18px;padding:clamp(12px,2.1vw,25px)}
+.heading{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;margin-bottom:16px}
+h1{font-size:clamp(22px,3vw,33px);font-weight:780;line-height:1.13;letter-spacing:-.03em}
+h2{font-size:1.18rem;line-height:1.3}
+.actions,.tabs{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.button{background:white;border:1px solid var(--line);border-radius:8px;font-weight:650;min-height:35px;padding:7px 10px;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-align:center;line-height:1.2}
+.button:hover,.tab:hover{background:#eef1f7}
+.button.primary{background:var(--dark);color:white;border-color:var(--dark)}
+.button.primary:hover{background:#282a46}
+.button.ai{background:var(--ai-pale);color:var(--ai);border-color:#e4defb}
+.button.ai:hover{background:#e7e0fa}
+.button.icon{min-width:34px;padding:6px;flex:none}
+.tabs{margin-bottom:13px;border-bottom:1px solid var(--line);row-gap:0}
+.tab{background:white;border:0;border-bottom:2px solid transparent;padding:8px 8px 9px;white-space:nowrap;line-height:1.15}
+.tab[aria-pressed=true]{color:var(--ink);font-weight:700;border-bottom-color:var(--dark)}
+.count{margin-left:4px;color:#697c91;font-size:.88em}
+.search{width:min(235px,100%);height:34px;padding:0 9px;margin:0 0 7px;border:1px solid var(--line);border-radius:8px;background:#fff}
+table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:left;line-height:1.33}
+th,td{border-bottom:1px solid var(--line);padding:10px 8px;overflow-wrap:anywhere}
+th{font-size:.86rem;color:var(--muted);font-weight:550}
+th:first-child,td:first-child{width:53%;padding-left:0}
+td:first-child{font-weight:650}
+tbody tr:last-child td{border-bottom:0}
+.pale{color:var(--muted);font-size:.9rem;line-height:1.42}
+.status{background:#ecf8f1;border-radius:8px;padding:9px 10px;margin-bottom:12px;color:#296241;font-weight:650;line-height:1.3}
+dialog{position:fixed;inset:0 0 0 auto;margin:0;width:min(410px,100%);max-width:100%;height:100dvh;max-height:100dvh;border:0;padding:0;color:var(--ink);background:#fff;box-shadow:-12px 0 36px #15214025}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:#1521404d}
+.drawer-header{padding:13px 15px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center;justify-content:space-between}
+.drawer-header strong{display:block;color:var(--ink);font-size:1.08rem}
+.drawer-header small{display:block;color:var(--muted);line-height:1.35;margin-top:3px}
+.drawer-inner{padding:14px 15px;display:grid;align-content:start;gap:10px;overflow:auto;min-height:0;flex:1}
+.drawer-inner .tabs{margin:0}
+.drawer-inner h2{color:#252440}
+.drawer-end{padding:10px 15px;border-top:1px solid var(--line);background:#fff;display:flex;gap:7px;flex-wrap:wrap}
+.drawer-end .button.primary{margin-left:auto}
+.sources{display:grid;gap:6px}
+.source,.attachment,.item{background:var(--pale);border:1px solid var(--line);padding:8px 9px;border-radius:8px;line-height:1.35}
+.source strong,.attachment strong{display:block}
+.source span,.attachment span{color:var(--muted);font-size:.88rem}
+.sources h3{font-size:.95rem;margin-bottom:2px}
+.file{display:block;padding:10px;border:1px dashed #b6bfd0;border-radius:8px;line-height:1.3}
+.file input{max-width:100%;margin-top:5px;font-size:.88rem}
+.item{display:grid;gap:3px}
+.item input[type=text]{min-width:0;width:100%;padding:5px 6px;border:1px solid #d5deeb;background:white;border-radius:6px;font-weight:650}
+.item small{color:var(--muted);line-height:1.35}
+.item label{display:flex;align-items:flex-start;gap:7px;font-size:.94rem;font-weight:650}
+.tags-list{display:grid;gap:6px}
+.chip{display:inline-block;border-radius:5px;background:var(--ai-pale);color:var(--ai);padding:3px 6px;margin:2px 3px 2px 0;font-size:.84rem;line-height:1.25}
+.info{padding:9px 10px;border-radius:8px;background:var(--ai-pale);line-height:1.4;color:#433487}
+.toolbar{display:flex;align-items:center;gap:8px 12px;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
+[hidden]{display:none!important}
+@media(max-width:850px){.shell{grid-template-columns:121px minmax(0,1fr)}.sidebar{padding:13px 7px}.brand b{font-size:20px}.brand img{width:22px}}
+@media(max-width:660px){.shell{display:block}.sidebar{display:none}.workspace{padding:0 7px 7px}.topbar{min-height:45px;padding:0 5px}.content{min-height:calc(100dvh - 52px)}th,td{padding:8px 4px}}
+@media(max-width:520px){.catalog-table th:nth-child(2),.catalog-table td:nth-child(2){display:none}.catalog-table th:first-child,.catalog-table td:first-child{width:53%}.tag-table th:last-child,.tag-table td:last-child{display:none}}
+@media(max-height:500px){.drawer-header,.drawer-end{padding-block:8px}.drawer-inner{padding-block:10px}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar" aria-label="Разделы LMS"><span class="brand"><img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjMzLjYzNyIgaGVpZ2h0PSIyMy43NjA3IiB2aWV3Qm94PSIwIDAgMzMuNjM3IDIzLjc2MDciIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxwYXRoIGlkPSJVbmlvbiIgZD0iTTEyLjU4MDcgMy4xNzU5NEMxMi41ODA3IDEuNDIxOTIgMTQuMDEwNyAwIDE1Ljc3NDYgMEgzMC40NDNDMzIuMjA3IDAgMzMuNjM3IDEuNDIxOTIgMzMuNjM3IDMuMTc1OTRDMzMuNjM3IDQuOTI5OTYgMzIuMjA3IDYuMzUxODggMzAuNDQzIDYuMzUxODhIMTcuMzQ1OUMxNS41MzggNi4zNTE4OCAxNS40OTA0IDguNjk4NjMgMTcuMzQ1OSA4LjY5ODYzSDI2LjA1NTVDMjYuNTMgOC42OTg2MyAyNi45MTQ2IDkuMDgxMDYgMjYuOTE0NiA5LjU1MjgyVjE0LjE5NjNDMjYuOTE0NiAxNC42NjgxIDI2LjUzIDE1LjA1MDUgMjYuMDU1NSAxNS4wNTA1SDIyLjQ3NThDMjEuMTQyMiAxNS4wNTA1IDIwLjA3NzQgMTUuMzY5IDE5LjUxODYgMTYuNTYwOUMxOS4xNzcgMTcuMjg5NSAxOS4xNzg3IDE4LjA4NCAxOS43MDM4IDE4Ljc1NzZDMjAuMjI5IDE5LjQzMTIgMjAuNzE3NCAyMC4wMTM4IDIwLjcxNzQgMjAuMDEzOEMyMS4wMTA5IDIwLjMzODUgMjEuMDEwOSAyMC44MzExIDIwLjcxNzQgMjEuMTU1OEwxOC42MTg4IDIzLjQ3NzVDMTguNDU1OSAyMy42NTc4IDE4LjIyMzcgMjMuNzYwNyAxNy45Nzk5IDIzLjc2MDdIMi45NTc1NUMyLjcxMzgzIDIzLjc2MDcgMi40ODE1NyAyMy42NTc4IDIuMzE4NjUgMjMuNDc3NUwwLjIyMDEyNiAyMS4xNTU4Qy0wLjA3MzM3NTMgMjAuODMxMSAtMC4wNzMzNzUyIDIwLjMzODUgMC4yMjAxMjYgMjAuMDEzOEwyLjMxODY1IDE3LjY5MjFDMi40ODE1NyAxNy41MTE4IDIuNzEzODMgMTcuNDA4OSAyLjk1NzU1IDE3LjQwODlIMTYuMTU1OUMxNy43OTc4IDE3LjQwODkgMTcuNzk3OCAxNS4wNTA1IDE2LjE1NTkgMTUuMDUwNUg3LjQyNzA5QzYuOTUyNjcgMTUuMDUwNSA2LjU2ODA3IDE0LjY2ODEgNi41NjgwNyAxNC4xOTYzVjkuNTUyODJDNi41NjgwNyA5LjA4MTA2IDYuOTUyNjcgOC42OTg2MyA3LjQyNzA5IDguNjk4NjNIMTEuNjM2MUMxMi43NzkxIDguNjk4NjMgMTMuNTEyNCA4LjEzMjMyIDEzLjg3NTIgNy40Nzk4NUMxNC41MDIzIDYuMzUxODggMTMuNDkzOSA1LjUzNjY1IDEzLjE1OTggNS4wMDAyMUMxMi44MjU4IDQuNDYzNzcgMTIuNTgwNyAzLjg1NDg1IDEyLjU4MDcgMy4xNzU5NFoiIGZpbGw9IiMwQzBCMjMiLz4KPC9zdmc+Cg==" alt=""><b>Skillaz</b></span><div class="menu-search">Поиск по меню</div><nav><p class="nav-item">Моя компания</p><p class="nav-item">Обучение</p><p class="nav-item">Оценка</p><p class="nav-item current">Карьера</p><p class="nav-item">Настройки</p></nav></aside>
+  <div class="workspace">
+    <header class="topbar"><span class="area">Настройка обучения и развития</span><span class="avatar" aria-label="Анна Ковалёва">АК</span></header>
+    <main class="content" id="screen"></main>
+  </div>
+</div>
+<dialog id="drawer" aria-labelledby="dialog-title">
+  <header class="drawer-header"><div><strong id="dialog-title">Skillaz AI</strong><small id="dialog-subtitle"></small></div><button type="button" class="button icon" data-action="close" aria-label="Закрыть окно Skillaz AI">×</button></header>
+  <div class="drawer-inner" id="drawer-body"></div><footer class="drawer-end" id="drawer-actions"></footer>
+</dialog>
+<script>
+/*MAP_SESSION*/
+const session=typeof MAP_SESSION==='number'?MAP_SESSION:0;
+const screen=document.querySelector('#screen');
+const drawer=document.querySelector('#drawer');
+const drawerBody=document.querySelector('#drawer-body');
+const drawerActions=document.querySelector('#drawer-actions');
+const subtitle=document.querySelector('#dialog-subtitle');
+const labels={skills:'Компетенции',categories:'Категории',profiles:'Профили'};
+const demoFile='Карта компетенций.xlsx';
+const initial={
+  skills:[{name:'Работа с информацией',detail:'Общие',note:'Корпоративный профиль'},{name:'Планирование и организация',detail:'Общие',note:'Профиль руководителя'}],
+  categories:[{name:'Общие',detail:'2 компетенции',note:'Все подразделения'}],
+  profiles:[{name:'Корпоративный профиль',detail:'Общие',note:'Работа с информацией'}]
+};
+const generated={
+  skills:[
+    {name:'Анализ обращения',detail:'Работа с клиентами',note:'Проверяет историю и уточняет суть обращения.'},
+    {name:'Деловая переписка',detail:'Работа с клиентами',note:'Объясняет следующий шаг понятным языком.'},
+    {name:'Приоритизация заявок',detail:'Операционная работа',note:'Определяет срочность по срокам и влиянию.'},
+    {name:'Контроль качества решения',detail:'Операционная работа',note:'Проверяет, решена ли задача клиента.'},
+    {name:'Распределение нагрузки',detail:'Управление командой',note:'Назначает задачи с учётом загрузки команды.'},
+    {name:'Развивающая обратная связь',detail:'Управление командой',note:'Рекомендует сотруднику конкретные шаги.'}
+  ],
+  categories:[
+    {name:'Работа с клиентами',detail:'Функции поддержки',note:'Анализ обращения, деловая переписка'},
+    {name:'Операционная работа',detail:'Функции операционного блока',note:'Приоритизация заявок, контроль качества решения'},
+    {name:'Управление командой',detail:'Функции руководителей',note:'Распределение нагрузки, развивающая обратная связь'}
+  ],
+  profiles:[
+    {name:'Специалист поддержки',detail:'Клиентская поддержка',note:'Анализ обращения, деловая переписка'},
+    {name:'Операционный координатор',detail:'Операционный блок',note:'Приоритизация заявок, контроль качества решения'},
+    {name:'Руководитель поддержки',detail:'Клиентская поддержка',note:'Распределение нагрузки, развивающая обратная связь'}
+  ]
+};
+const tagLabelIds=[0,1];
+const state={tab:'skills',draftTab:'skills',mode:'map',step:'',file:'',draft:null,published:null,savedTags:null,selectedTags:new Set(tagLabelIds),level:'Базовый',format:'Практика',course:'Как обработать обращение клиента'};
+function esc(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);}
+function button(label,action,style=''){return '<button type="button" class="button '+style+'" data-action="'+action+'">'+esc(label)+'</button>';}
+function tabs(selected,key,counts){return '<nav class="tabs" aria-label="'+(key==='draftTab'?'Просмотр черновика':'Разделы конструктора')+'">'+Object.entries(labels).map(([id,label])=>'<button type="button" class="tab" data-'+key.toLowerCase()+'="'+id+'" aria-pressed="'+(selected===id)+'">'+label+' <span class="count">'+counts[id].length+'</span></button>').join('')+'</nav>';}
+function renderScreen(){
+  const data=Object.fromEntries(Object.keys(initial).map(key=>[key,[...initial[key],...(state.published?.[key]??[])]]));
+  if(state.mode==='tag'){
+    screen.innerHTML='<header class="heading"><h1>Разметка материалов навыками</h1>'+button('К карте компетенций','map')+'</header>'+
+      '<div class="toolbar"><p class="pale">Каталог учебных материалов</p>'+button('Предложить навыки с ИИ','tags','ai')+'</div>'+
+      (state.savedTags?'<p class="status" role="status">Разметка подтверждена</p>':'')+
+      '<table class="tag-table"><thead><tr><th>Название</th><th>Навыки</th><th>Формат</th></tr></thead><tbody><tr><td>'+esc(state.course)+'</td><td>'+(state.savedTags?.tags.map(x=>'<span class="chip">'+esc(x)+'</span>').join('')||'На проверке')+'</td><td>'+esc(state.savedTags?.format??'Практика')+'</td></tr><tr><td>Возвраты без повторных обращений</td><td><span class="chip">Работа с информацией</span></td><td>Статья</td></tr></tbody></table>';
+    return;
+  }
+  const columns={skills:['Категория','Профили'],categories:['Компетенции','Область применения'],profiles:['Подразделение','Компетенции']}[state.tab];
+  screen.innerHTML='<header class="heading"><h1>'+labels[state.tab]+'</h1><div class="actions">'+button('Разметка материалов','tag-mode')+button('Сгенерировать карту с ИИ','open','ai')+'</div></header>'+
+    tabs(state.tab,'tab',data)+(state.published?'<p class="status" role="status">В конструктор добавлены 6 компетенций, 3 категории и 3 профиля</p>':'')+
+    '<input class="search" type="search" aria-label="Поиск по разделу" placeholder="Поиск по разделу">'+
+    '<table class="catalog-table"><thead><tr><th>Название</th><th>'+columns[0]+'</th><th>'+columns[1]+'</th></tr></thead><tbody>'+data[state.tab].map(r=>'<tr><td>'+esc(r.name)+'</td><td>'+esc(r.detail)+'</td><td>'+esc(r.note)+'</td></tr>').join('')+'</tbody></table>';
+}
+function namesForTags(){return [state.published?.skills[0].name??'Анализ обращения',state.published?.skills[1].name??'Деловая переписка'];}
+function renderDrawer(){
+  subtitle.textContent=state.step==='tag-preview'?'Разметка материалов':'Генерация карты компетенций';
+  if(state.step==='sources'){
+    drawerBody.innerHTML='<h2>Подготовим карту компетенций</h2><p class="pale">При наличии загрузите карту Excel. Агент учитывает структуру компании и функции подразделений.</p>'+
+      '<div class="sources"><h3>Контекст компании</h3><div class="source"><strong>Организационная структура</strong><span>Подразделения, должности и связи</span></div><div class="source"><strong>Функциональная структура</strong><span>Функции команд и рабочие задачи по ролям</span></div></div>'+
+      (state.file?'<div class="attachment"><strong>'+esc(state.file)+'</strong><span>Excel · источник для черновика</span></div>':'<label class="file">Добавить Excel (необязательно)<input type="file" accept=".xlsx,.xls" aria-label="Выбрать Excel"></label>'+button('Использовать демофайл','sample'));
+    drawerActions.innerHTML=button('Отмена','close')+button('Сгенерировать черновик','generate','primary');
+  } else if(state.step==='preview'){
+    drawerBody.innerHTML='<h2>Готов черновик карты</h2><p class="pale">Проверьте категории, компетенции и профили по ролям. Названия можно отредактировать.</p>'+
+      tabs(state.draftTab,'draftTab',state.draft)+'<div class="tags-list">'+state.draft[state.draftTab].map((r,i)=>'<label class="item"><small>'+esc(r.detail)+'</small><input type="text" data-edit="'+i+'" aria-label="'+labels[state.draftTab]+' '+(i+1)+'" value="'+esc(r.name)+'"><small>'+esc(r.note)+'</small></label>').join('')+'</div>';
+    drawerActions.innerHTML=button('К источникам','sources')+button('Добавить в конструктор','apply','primary');
+  } else if(state.step==='tag-preview'){
+    const names=namesForTags();
+    drawerBody.innerHTML='<h2>Предложенные навыки</h2><p class="pale">'+esc(state.course)+'</p><div class="info">Основание — в задании нужно определить суть заявки, проверить её историю и сформулировать ответ клиенту.</div>'+
+      '<div class="tags-list">'+names.map((name,i)=>'<div class="item"><label><input type="checkbox" data-tag="'+i+'"'+(state.selectedTags.has(i)?' checked':'')+'>'+esc(name)+'</label><small>'+(i?'Дополнительный навык':'Основной навык')+'</small></div>').join('')+'</div>'+
+      '<label>Уровень <select id="level">'+['Базовый','Продвинутый'].map(v=>'<option'+(state.level===v?' selected':'')+'>'+v+'</option>').join('')+'</select></label>'+
+      '<label>Формат <select id="format">'+['Практика','Теория'].map(v=>'<option'+(state.format===v?' selected':'')+'>'+v+'</option>').join('')+'</select></label>';
+    drawerActions.innerHTML=button('Отмена','close')+button('Подтвердить разметку','apply-tags','primary');
+  }
+  drawerBody.scrollTop=0;
+}
+function show(step){
+  state.step=step;renderDrawer();if(!drawer.open)drawer.showModal();
+}
+function close(){if(drawer.open)drawer.close();state.step='';}
+function draft(){
+  state.draft=structuredClone(generated);
+  state.draftTab='skills';
+  show('preview');
+}
+function apply(){
+  if(!state.draft)return;
+  state.published=structuredClone(state.draft);
+  state.tab='profiles';
+  close();renderScreen();
+}
+function saveTags(){
+  const names=namesForTags();
+  state.savedTags={tags:[...state.selectedTags].map(i=>names[i]),level:state.level,format:state.format};
+  close();renderScreen();
+}
+const actions={
+  open:()=>show('sources'),sources:()=>show('sources'),close,
+  sample:()=>{state.file=demoFile;renderDrawer();},generate:draft,apply,
+  'tag-mode':()=>{state.mode='tag';renderScreen();},
+  map:()=>{state.mode='map';renderScreen();},
+  tags:()=>show('tag-preview'),'apply-tags':saveTags
+};
+const stages=[
+  ['В конструкторе компетенций запускаем генерацию карты.',2300,()=>{state.mode='map';renderScreen();}],
+  ['Добавляем Excel. Агент получает оргструктуру и функции команд.',2600,()=>{state.file=demoFile;show('sources');}],
+  ['ИИ предлагает черновик компетенций по рабочим задачам.',2600,()=>draft()],
+  ['Методолог проверяет категории компетенций.',2300,()=>{state.draftTab='categories';renderDrawer();}],
+  ['Проверяем профили для должностей и редактируем название при необходимости.',2700,()=>{state.draftTab='profiles';renderDrawer();}],
+  ['По подтверждению карта добавляется в конструктор.',2400,()=>apply()],
+  ['На основе карты ИИ предлагает навыки учебному материалу.',2500,()=>{state.mode='tag';renderScreen();show('tag-preview');}],
+  ['Методолог проверяет основания и подтверждает разметку.',2300,()=>saveTags()]
+];
+let status='ready';
+let index=0;
+let remaining=0;
+let due=0;
+let timer;
+function report(){
+  parent.postMessage({type:'skillaz-map-tour',session,status,index:status==='ready'?0:index+1,total:stages.length,caption:status==='manual'?'Выберите действие в прототипе.':stages[index][0]},'*');
+}
+function clearTimer(){if(timer){clearTimeout(timer);timer=undefined;remaining=Math.max(0,due-performance.now());}}
+function schedule(){
+  if(status!=='playing')return;
+  due=performance.now()+remaining;
+  timer=setTimeout(()=>{
+    timer=undefined;
+    if(index===stages.length-1){status='done';report();return;}
+    index+=1;runStep();
+  },remaining);
+}
+function runStep(){const [,duration,action]=stages[index];action();remaining=duration;report();schedule();}
+function manual(){clearTimer();if(status!=='manual'){status='manual';report();}}
+document.addEventListener('click',event=>{
+  const target=event.target.closest('button');
+  if(!target)return;
+  if(target.dataset.tab){manual();state.tab=target.dataset.tab;renderScreen();return;}
+  if(target.dataset.drafttab){manual();state.draftTab=target.dataset.drafttab;renderDrawer();return;}
+  const action=actions[target.dataset.action];if(action){manual();action();}
+});
+document.addEventListener('input',event=>{
+  const element=event.target;
+  if(element.dataset.edit!==undefined&&state.draft){manual();state.draft[state.draftTab][Number(element.dataset.edit)].name=element.value;}
+  if(element.matches('.search')){manual();const query=element.value.trim().toLocaleLowerCase('ru');for(const row of screen.querySelectorAll('tbody tr'))row.hidden=!row.textContent.toLocaleLowerCase('ru').includes(query);}
+});
+drawer.addEventListener('change',event=>{
+  const element=event.target;
+  if(element.type==='file'&&element.files?.[0]){manual();state.file=element.files[0].name;renderDrawer();}
+  if(element.dataset.tag!==undefined){manual();const key=Number(element.dataset.tag);if(element.checked)state.selectedTags.add(key);else state.selectedTags.delete(key);}
+  if(element.id==='level'){manual();state.level=element.value;}
+  if(element.id==='format'){manual();state.format=element.value;}
+});
+drawer.addEventListener('cancel',event=>{event.preventDefault();manual();close();});
+window.addEventListener('keydown',event=>{if(event.key==='Escape'&&!drawer.open)parent.postMessage('skillaz-map-close','*');});
+window.addEventListener('message',event=>{
+  if(event.source!==parent||event.data?.type!=='skillaz-map-tour-control'||event.data.session!==session)return;
+  const command=event.data.command;
+  if(command==='start'&&status==='ready'){status='playing';runStep();}
+  else if(command==='pause'&&status==='playing'){clearTimer();status='paused';report();}
+  else if(command==='play'&&status==='paused'){status='playing';report();schedule();}
+  else if(command==='manual')manual();
+});
+renderScreen();
+if(parent===window){status='playing';runStep();}
+else report();
+</script>
+</body>
+</html>
