@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Карта компетенций и разметка навыками</title>
+<title>Карта компетенций и тулкит для ИПР</title>
 <style>
 :root{color:#14152b;background:#eef2f6;font-family:Inter,Arial,sans-serif;font-size:clamp(12px,1.3vw,15px);--ink:#14152b;--muted:#52647a;--line:#dce4ee;--dark:#12132a;--pale:#f0f3f8;--ai:#5142ad;--ai-pale:#f2effc}
 *{box-sizing:border-box}
@@ -82,6 +82,74 @@ dialog::backdrop{background:#1521404d}
 @media(max-width:660px){.shell{display:block}.sidebar{display:none}.workspace{padding:0 7px 7px}.topbar{min-height:45px;padding:0 5px}.content{min-height:calc(100dvh - 52px)}th,td{padding:8px 4px}}
 @media(max-width:520px){.catalog-table th:nth-child(2),.catalog-table td:nth-child(2){display:none}.catalog-table th:first-child,.catalog-table td:first-child{width:53%}.tag-table th:last-child,.tag-table td:last-child{display:none}}
 @media(max-height:500px){.drawer-header,.drawer-end{padding-block:8px}.drawer-inner{padding-block:10px}}
+.kcLabel,.kcGoal,.kcOption span{display:grid;gap:4px}
+.kcLabel,.kcOption small,.kcGoal small,.kcPlan small{font-size:.84rem;color:var(--muted)}
+.kcLabel select{font-size:1rem;border:1px solid var(--line);border-radius:8px;padding:6px;color:var(--ink);background:white;min-width:0;width:100%}
+.kcIndicator,.kcGoal{padding:10px 12px;border-radius:10px;line-height:1.35;font-size:.94rem;background:#edf5ff;color:#18549a}
+.kcIndicator b{display:block;margin-bottom:3px}
+.kcOptions,.kcResults,.kcPlan{display:grid;gap:9px;min-width:0;align-content:start}
+.kcOption{display:flex;align-items:center;gap:8px;padding:9px;border:1px solid var(--line);border-radius:9px;cursor:pointer}
+.kcOption input{flex:none;accent-color:#086af4;width:15px;height:15px}
+.kcOption b{font-size:.93rem;line-height:1.3}
+.kcGrid{display:grid;grid-template-columns:29% 1fr;gap:clamp(12px,2vw,28px)}
+.kcNav{display:flex;flex-direction:column;align-self:start;min-width:0}
+.kcNav input{margin-bottom:7px;min-width:0;width:100%;border:1px solid var(--line);border-radius:9px;background:#f6f7fa;padding:9px}
+.kcRow{border:0;border-bottom:1px solid var(--line);text-align:left;background:white;padding:11px 8px;line-height:1.33;overflow-wrap:anywhere}
+.kcRow[aria-pressed=true]{background:#edf5ff;color:#065ccb;font-weight:600;border-radius:8px}
+.kcHint{display:grid;gap:3px;background:#edf5fe;color:#175aa6;padding:10px 13px;border-radius:12px;line-height:1.32}
+.kcHint span,.kcCard small{font-size:.88rem}
+.kcResults h3{margin:0 0 5px;font-size:.92rem;font-weight:650}
+.kcCard{display:flex;width:100%;border-radius:11px;gap:9px;justify-content:space-between;align-items:center;text-align:left;background:white;border:1px solid var(--line);padding:11px;line-height:1.35;overflow-wrap:anywhere}
+.kcCard:hover,.kcRow:hover{border-color:#a2c6fc;background:#f6faff}
+.kcCard small,.kcMeta{color:#1760b6;white-space:nowrap}
+.kcPlan{max-width:740px;line-height:1.32}
+.kcPlan section{border:1px solid var(--line);border-radius:12px;padding:12px}
+.kcPlan h3{margin:4px 0 8px;font-size:1.06rem}
+.kcPlan p{margin:0;font-size:.93rem}
+.kcPlan>.button{justify-self:start}
+@media(max-height:560px){
+ .drawer-inner:has(.kcOptions){gap:7px;padding:10px 12px}
+ .kcOptions,.kcResults{gap:7px}
+ .kcOption{padding:7px 8px}
+ .kcCard{padding:8px 10px}
+ .kcIndicator,.kcHint{padding:7px 10px}
+ .kcLabel select{padding:5px}
+ .heading{margin-bottom:10px}
+}
+
+html{width:var(--kit-w,100vw);height:var(--kit-h,100dvh);font-size:clamp(12px,calc(var(--kit-w,100vw)*.013),15px)}
+body{container-type:inline-size}
+.shell{min-height:var(--kit-h,100dvh)}
+.content{min-height:calc(var(--kit-h,100dvh) - 68px)}
+dialog{inset:0 auto auto max(0px,calc(var(--kit-w,100vw) - 410px));width:min(410px,var(--kit-w,100vw));height:var(--kit-h,100dvh)}
+h1{font-size:clamp(22px,3cqw,33px)}
+@container(max-width:660px){
+ .shell{display:block}.sidebar{display:none}
+ .workspace{padding:0 7px 7px}.topbar{min-height:45px;padding:0 5px}
+ .content{min-height:calc(var(--kit-h,100dvh) - 52px);padding:11px}
+ th,td{padding:8px 4px}
+ .kcGrid{display:block}
+ .kcNav{display:flex;flex-direction:row;margin-bottom:9px}
+ .kcRow{padding:7px;flex:1}
+ .kcNav input{display:none}
+ .kcCard{padding:8px;gap:6px}
+ .kcCard small{font-size:.82rem}
+ .drawer-end:has([data-action="save-kit"]) .button{font-size:.92rem;padding:6px 7px}
+}
+@container(max-width:520px){
+ .catalog-table th:nth-child(2),.catalog-table td:nth-child(2),.tag-table th:last-child,.tag-table td:last-child{display:none}
+ .tab{padding-inline:4px}.heading{margin-bottom:10px}
+ .drawer-inner{padding:10px 12px;gap:8px}
+ .drawer-end{padding:8px 10px;gap:6px}
+ .drawer-end .button{font-size:.93rem;padding:6px}
+ .actions .button{font-size:.96rem;padding:6px}
+}
+:root[data-small] .kcOptions,:root[data-small] .kcResults,:root[data-small] .drawer-inner{gap:6px}
+:root[data-small] .kcOption{padding:6px 8px}
+:root[data-small] .kcIndicator,:root[data-small] .kcHint{padding:6px 9px}
+:root[data-small] .drawer-header,:root[data-small] .drawer-end{padding-block:7px}
+:root[data-small] .drawer-inner{padding-block:9px}
+
 </style>
 </head>
 <body>
@@ -136,17 +204,112 @@ const state={tab:'skills',draftTab:'skills',mode:'map',step:'',file:'',draft:nul
 function esc(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);}
 function button(label,action,style=''){return '<button type="button" class="button '+style+'" data-action="'+action+'">'+esc(label)+'</button>';}
 function tabs(selected,key,counts){return '<nav class="tabs" aria-label="'+(key==='draftTab'?'Просмотр черновика':'Разделы конструктора')+'">'+Object.entries(labels).map(([id,label])=>'<button type="button" class="tab" data-'+key.toLowerCase()+'="'+id+'" aria-pressed="'+(selected===id)+'">'+label+' <span class="count">'+counts[id].length+'</span></button>').join('')+'</nav>';}
+const examples=[
+ {goal:'Решать 4 из 5 обращений по возвратам с первого ответа',
+ indicator:'Уточняет причину обращения и проверяет историю заказа',
+ practice:['Разобрать пять обращений по возвратам','Проверьте историю заказа и уточните причину возврата. Предложите клиенту следующий шаг.','В четырёх случаях из пяти клиенту не пришлось обращаться повторно.'],
+ review:['Разобрать с наставником два сложных возврата','Сравните свои ответы с рекомендациями наставника.','Наставник подтвердил, что в обоих случаях вы уточнили причину и предложили решение.']},
+ {goal:'Объяснять клиенту решение и срок возврата понятным языком',
+ indicator:'Формулирует следующий шаг и срок в письме клиенту',
+ practice:['Переписать три ответа клиентам о возврате','Объясните без канцеляризмов, что нужно сделать клиенту и когда вернут деньги.','В каждом из трёх ответов есть следующий шаг и срок.'],
+ review:['Проверить два письма вместе с наставником','Обсудите, какие фразы вызывают повторные вопросы.','Наставник подтвердил, что оба письма понятны клиенту.']}
+];
+const methods=['Развитие через опыт','Развитие через взаимоотношения','Развитие через обучение'];
+const toolkit={active:0,checked:[],saved:{},pick:0,plan:{}};
+function suggestions(i){
+ const e=examples[i];
+ return [e.practice,e.review,[state.course,'Пройдите курс и выполните итоговое задание.','Курс успешно завершён.']];
+}
+function generateKit(i){
+ toolkit.active=i;
+ toolkit.checked=toolkit.saved[i]?.slice()||[0,1,2].filter(j=>j!==2||!state.savedTags||state.savedTags.tags.includes(namesForTags()[i]));
+ show('kit');
+}
+function kitDrawer(){
+ const i=toolkit.active;
+ subtitle.textContent='Тулкит для ИПР';
+ drawerBody.innerHTML='<h2>Подборка для «Компаса развития»</h2><label class="kcLabel">Компетенция<select id="kcSkill">'+
+ namesForTags().map((name,k)=>'<option value="'+k+'" '+(i===k?'selected':'')+'>'+esc(name)+'</option>').join('')+
+ '</select></label><div class="kcIndicator"><b>Индикатор</b> '+esc(examples[i].indicator)+'</div><div class="kcOptions">'+
+ suggestions(i).map(([name],j)=>'<label class="kcOption"><input type="checkbox" data-kc="'+j+'" '+(toolkit.checked.includes(j)?'checked':'')+'><span><small>'+methods[j]+' · '+(j===2?'Курс из каталога':'Задача')+'</small><b>'+esc(name)+'</b></span></label>').join('')+'</div>';
+ drawerActions.innerHTML=button('Отмена','close')+button('Сохранить в «Компасе развития»','save-kit','primary');
+ updateKitButton();
+}
+function updateKitButton(){drawerActions.querySelector('[data-action="save-kit"]').disabled=!toolkit.checked.length;}
+function saveKit(){
+ if(!toolkit.checked.length)return;
+ toolkit.saved[toolkit.active]=toolkit.checked.slice().sort();
+ close();openKit();
+}
+function openKit(){
+ state.mode='kit';renderScreen();
+}
+function renderKit(){
+ const i=toolkit.active,items=toolkit.saved[i];
+ const skill=namesForTags()[i];
+ const help=items?'<p class="kcHint"><strong>'+esc(skill)+'</strong><span>'+esc(examples[i].indicator)+'</span></p>':'<p class="kcHint">Для этой компетенции пока нет действий. Соберите подборку с ИИ и проверьте её перед сохранением.</p>';
+ screen.innerHTML='<header class="heading"><h1>Компас развития</h1><div class="actions">'+button('К карте','map')+button('Собрать тулкит с ИИ','make-kit','ai')+'</div></header>'+
+ '<div class="kcGrid"><aside class="kcNav"><input type="search" aria-label="Поиск компетенций" placeholder="Поиск компетенций" id="kcSearch">'+
+ namesForTags().map((name,k)=>'<button data-action="skill-'+k+'" class="kcRow" aria-pressed="'+(k===i)+'">'+esc(name)+'</button>').join('')+
+ '</aside><div class="kcResults">'+help+(items||[]).map(j=>'<section><h3>'+methods[j]+'</h3><button class="kcCard" data-action="preview-'+j+'"><span>'+esc(suggestions(i)[j][0])+'</span><small>'+(toolkit.plan[i]?.includes(j)?'В ИПР':j===2?'Курс':'Задача')+'  ›</small></button></section>').join('')+'</div></div>';
+}
+function previewTask(j){
+ if(!toolkit.saved[toolkit.active]?.includes(j))return;
+ toolkit.pick=j;show('pick');
+}
+function taskDrawer(){
+ const i=toolkit.active,j=toolkit.pick;
+ const [name,detail,rule]=suggestions(i)[j];
+ subtitle.textContent='Компас развития';
+ drawerBody.innerHTML='<div class="chip">'+esc(methods[j])+'</div><h2>'+esc(name)+'</h2><p class="pale">'+esc(detail)+'</p><div class="kcIndicator"><b>Критерий выполнения</b>'+esc(rule)+'</div><div class="kcGoal"><small>Цель ИПР</small><strong>'+esc(examples[i].goal)+'</strong></div>';
+ drawerActions.innerHTML=button('Назад','close')+button(toolkit.plan[i]?.includes(j)?'Открыть ИПР':'Добавить в ИПР','add-to-plan','primary');
+}
+function addToPlan(){
+ const i=toolkit.active;
+ toolkit.plan[i]=[...new Set([...(toolkit.plan[i]||[]),toolkit.pick])];
+ close();state.mode='ipr';renderScreen();
+}
+function renderPlan(){
+ const i=toolkit.active;
+ screen.innerHTML='<header class="heading"><h1>Мой ИПР</h1>'+button('Компас развития','compass')+'</header><div class="kcPlan"><div class="kcMeta">Черновик ИПР · '+esc(namesForTags()[i])+'</div><h2>'+esc(examples[i].goal)+'</h2><p class="status" role="status">Действия из «Компаса развития» добавлены в план</p>'+
+ toolkit.plan[i].map(j=>{const [task,desc,criterion]=suggestions(i)[j];return '<section><small>'+methods[j]+'</small><h3>'+esc(task)+'</h3><p><strong>Критерий выполнения</strong> '+esc(criterion)+'</p></section>'}).join('')+
+ button('Выбрать ещё действие','compass')+'</div>';
+}
+drawer.addEventListener('change',e=>{
+ if(e.target.id==='kcSkill')generateKit(Number(e.target.value));
+ if(e.target.hasAttribute('data-kc')){
+  toolkit.checked=[...drawerBody.querySelectorAll('input[data-kc]:checked')].map(el=>Number(el.dataset.kc));updateKitButton();
+ }
+});
+screen.addEventListener('input',e=>{
+ if(e.target.id!=='kcSearch')return;
+ const term=e.target.value.trim().toLocaleLowerCase('ru');
+ for(const b of screen.querySelectorAll('.kcRow'))b.hidden=!b.textContent.toLocaleLowerCase('ru').includes(term);
+});
+window.addEventListener('message',e=>{
+ if(e.source!==parent||e.data?.type!=='toolkit-frame'||e.data.run!==session)return;
+ const {w,h}=e.data;
+ if(!Number.isFinite(w)||!Number.isFinite(h)||w<=0||h<=0)return;
+ const root=document.documentElement;
+ root.style.setProperty('--kit-w',w+'px');
+ root.style.setProperty('--kit-h',h+'px');
+ root.toggleAttribute('data-small',h<=560);
+});
+
 function renderScreen(){
+  window.scrollTo(0,0);
+  if(state.mode==='kit')return renderKit();
+  if(state.mode==='ipr')return renderPlan();
   const data=Object.fromEntries(Object.keys(initial).map(key=>[key,[...initial[key],...(state.published?.[key]??[])]]));
   if(state.mode==='tag'){
-    screen.innerHTML='<header class="heading"><h1>Разметка материалов навыками</h1>'+button('К карте компетенций','map')+'</header>'+
+    screen.innerHTML='<header class="heading"><h1>Разметка материалов навыками</h1>'+'<div class="actions">'+button('К карте','map')+button('Собрать тулкит для ИПР','make-kit','ai')+'</div>'+'</header>'+
       '<div class="toolbar"><p class="pale">Каталог учебных материалов</p>'+button('Предложить навыки с ИИ','tags','ai')+'</div>'+
       (state.savedTags?'<p class="status" role="status">Разметка подтверждена</p>':'')+
       '<table class="tag-table"><thead><tr><th>Название</th><th>Навыки</th><th>Формат</th></tr></thead><tbody><tr><td>'+esc(state.course)+'</td><td>'+(state.savedTags?.tags.map(x=>'<span class="chip">'+esc(x)+'</span>').join('')||'На проверке')+'</td><td>'+esc(state.savedTags?.format??'Практика')+'</td></tr><tr><td>Возвраты без повторных обращений</td><td><span class="chip">Работа с информацией</span></td><td>Статья</td></tr></tbody></table>';
     return;
   }
   const columns={skills:['Категория','Профили'],categories:['Компетенции','Область применения'],profiles:['Подразделение','Компетенции']}[state.tab];
-  screen.innerHTML='<header class="heading"><h1>'+labels[state.tab]+'</h1><div class="actions">'+button('Разметка материалов','tag-mode')+button('Сгенерировать карту с ИИ','open','ai')+'</div></header>'+
+  screen.innerHTML='<header class="heading"><h1>'+labels[state.tab]+'</h1><div class="actions">'+button('Тулкит для ИПР','compass')+button('Разметка материалов','tag-mode')+button('Сгенерировать карту с ИИ','open','ai')+'</div></header>'+
     tabs(state.tab,'tab',data)+(state.published?'<p class="status" role="status">В конструктор добавлены 6 компетенций, 3 категории и 3 профиля</p>':'')+
     '<input class="search" type="search" aria-label="Поиск по разделу" placeholder="Поиск по разделу">'+
     '<table class="catalog-table"><thead><tr><th>Название</th><th>'+columns[0]+'</th><th>'+columns[1]+'</th></tr></thead><tbody>'+data[state.tab].map(r=>'<tr><td>'+esc(r.name)+'</td><td>'+esc(r.detail)+'</td><td>'+esc(r.note)+'</td></tr>').join('')+'</tbody></table>';
@@ -154,7 +317,9 @@ function renderScreen(){
 function namesForTags(){return [state.published?.skills[0].name??'Анализ обращения',state.published?.skills[1].name??'Деловая переписка'];}
 function renderDrawer(){
   subtitle.textContent=state.step==='tag-preview'?'Разметка материалов':'Генерация карты компетенций';
-  if(state.step==='sources'){
+  if(state.step==='kit')kitDrawer();
+  else if(state.step==='pick')taskDrawer();
+  else if(state.step==='sources'){
     drawerBody.innerHTML='<h2>Подготовим карту компетенций</h2><p class="pale">При наличии загрузите карту Excel. Агент учитывает структуру компании и функции подразделений.</p>'+
       '<div class="sources"><h3>Контекст компании</h3><div class="source"><strong>Организационная структура</strong><span>Подразделения, должности и связи</span></div><div class="source"><strong>Функциональная структура</strong><span>Функции команд и рабочие задачи по ролям</span></div></div>'+
       (state.file?'<div class="attachment"><strong>'+esc(state.file)+'</strong><span>Excel · источник для черновика</span></div>':'<label class="file">Добавить Excel (необязательно)<input type="file" accept=".xlsx,.xls" aria-label="Выбрать Excel"></label>'+button('Использовать демофайл','sample'));
@@ -174,7 +339,7 @@ function renderDrawer(){
   drawerBody.scrollTop=0;
 }
 function show(step){
-  state.step=step;renderDrawer();if(!drawer.open)drawer.showModal();
+  state.step=step;document.querySelector('#dialog-title').textContent=step==='pick'?'Индивидуальный план развития':'Skillaz AI';renderDrawer();if(!drawer.open)drawer.showModal();
 }
 function close(){if(drawer.open)drawer.close();state.step='';}
 function draft(){
@@ -194,6 +359,10 @@ function saveTags(){
   close();renderScreen();
 }
 const actions={
+  compass:openKit,'make-kit':()=>generateKit(toolkit.active),'save-kit':saveKit,
+  'add-to-plan':addToPlan,
+  ...Object.fromEntries([0,1].map(i=>['skill-'+i,()=>{toolkit.active=i;openKit();}])),
+  ...Object.fromEntries([0,1,2].map(j=>['preview-'+j,()=>previewTask(j)])),
   open:()=>show('sources'),sources:()=>show('sources'),close,
   sample:()=>{state.file=demoFile;renderDrawer();},generate:draft,apply,
   'tag-mode':()=>{state.mode='tag';renderScreen();},
@@ -208,7 +377,11 @@ const stages=[
   ['Проверяем профили для должностей и редактируем название при необходимости.',2700,()=>{state.draftTab='profiles';renderDrawer();}],
   ['По подтверждению карта добавляется в конструктор.',2400,()=>apply()],
   ['На основе карты ИИ предлагает навыки учебному материалу.',2500,()=>{state.mode='tag';renderScreen();show('tag-preview');}],
-  ['Методолог проверяет основания и подтверждает разметку.',2300,()=>saveTags()]
+  ['Методолог проверяет основания и подтверждает разметку.',2150,()=>saveTags()],
+  ['ИИ собирает тулкит для ИПР по индикатору компетенции. Методолог проверяет задания и курс.',4100,()=>generateKit(0)],
+  ['После проверки подборка появляется в «Компасе развития».',3550,saveKit],
+  ['Сотрудник выбирает задание и проверяет критерий выполнения.',3400,()=>previewTask(0)],
+  ['Сотрудник добавил задание в цель ИПР. Критерий поможет проверить результат.',3400,addToPlan]
 ];
 let status='ready';
 let index=0;
